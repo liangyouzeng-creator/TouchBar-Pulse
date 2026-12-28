@@ -97,7 +97,7 @@ struct LiveBar:View {
                 if !plan.extraApps.isEmpty {
                     chip("•••"){m.moreApps=true}.frame(width:CGFloat(BarPlan.moreWidth)*0.81).help("更多应用")
                 }
-            }.frame(maxWidth: (plan.frontTools.contains(.lyrics) && l.prefs.tools.lyricPosition == "center") ? nil : .infinity)
+            }.frame(maxWidth:.infinity)
         case .esc:Text("esc").padding(.vertical,5).padding(.horizontal,10).background(.white.opacity(0.16),in:RoundedRectangle(cornerRadius:6))
         case .shot:Button{m.page = .layout}label:{Image(systemName:l.prefs.features.key.symbol).font(.system(size:16))}.help("编辑 "+l.prefs.features.key.rawValue+" · "+l.prefs.features.keySpec(l.customShot).0)
         case .battery:Button{NSWorkspace.shared.open(URL(string:"x-apple.systempreferences:com.apple.Battery-Settings.extension")!)}label:{readout(p,m.readings.battery)}.help("打开电池设置")
@@ -130,24 +130,11 @@ struct LiveBar:View {
                 Capsule().fill(Color.white.opacity(0.86)).frame(height:3)
                 Image(systemName:w == .volume ? "speaker.wave.2.fill":"sun.max.fill").font(.system(size:13))
                 Capsule().fill(Color.white.opacity(0.28)).frame(height:3)
-            } else if w == .lyrics {
-                Image(systemName:w.icon).foregroundStyle(l.prefs.tools.activeColor.color)
-                if l.prefs.tools.karaokeEnabled {
-                    HStack(spacing:0){
-                        Text("同步").foregroundStyle(l.prefs.tools.activeColor.color)
-                        Text("歌词").foregroundStyle(l.prefs.tools.dimColor.color)
-                    }.font(.system(size:11,weight:.medium)).lineLimit(1).minimumScaleFactor(0.7)
-                } else {
-                    Text(w.title).foregroundStyle(l.prefs.tools.activeColor.color).font(.system(size:11,weight:.medium)).lineLimit(1).minimumScaleFactor(0.7)
-                }
             } else {
                 Image(systemName:w.icon)
                 Text(w == .dock ? "Dock":w.title).font(.system(size:11)).lineLimit(1).minimumScaleFactor(0.7)
             }
-        }.foregroundStyle(.white)
-            .frame(width:CGFloat(l.prefs.tools.span(w))*0.81-2,height:30)
-            .background(w == .lyrics ? Color.white.opacity(0.09) : Color.clear,in:RoundedRectangle(cornerRadius:6))
-            .help(w.title)
+        }.foregroundStyle(.white).frame(width:CGFloat(w.span)*0.81-2).help(w.title)
     }
     var body:some View {
         let plan=l.plan
@@ -175,31 +162,14 @@ struct LiveBar:View {
                 Label("布局超宽，缩短趋势或启用自动适配",systemImage:"arrow.left.and.right")
             }else{
                 Color.clear.frame(width:CGFloat(l.prefs.margin)*0.78)
-                let lyricFront = plan.frontTools.contains(.lyrics)
-                let lyricPos = l.prefs.tools.lyricPosition
-                let appsIdx = plan.primary.firstIndex(of:.apps) ?? plan.primary.count
-                let leftParts = Array(plan.primary.prefix(appsIdx))
-                let rightParts = Array(plan.primary.dropFirst(appsIdx).filter{$0 != .apps})
-                ForEach(leftParts){p in part(p,plan).frame(width:CGFloat(l.size(p))*0.81)}
-                if lyricFront && lyricPos == "left" {
-                    toolPreview(.lyrics)
+                ForEach(plan.primary){p in
+                    if p == .apps {part(p,plan)}
+                    else {part(p,plan).frame(width:CGFloat(l.size(p))*0.81)}
                 }
-                if plan.primary.contains(.apps) {
-                    part(.apps,plan)
-                }
-                if lyricFront && lyricPos == "center" {
-                    Spacer(minLength:0)
-                    toolPreview(.lyrics)
-                    Spacer(minLength:0)
-                } else if !plan.primary.contains(.apps) {
-                    Spacer(minLength:0)
-                }
-                ForEach(rightParts){p in part(p,plan).frame(width:CGFloat(l.size(p))*0.81)}
                 if !plan.hidden.isEmpty {
                     chip(statusTitle+" "+String(plan.hidden.count)){m.moreStats=true}.frame(width:CGFloat(BarPlan.statusWidth)*0.81).help("查看其他监控")
                 }
-                let tailTools = (lyricFront && lyricPos != "right") ? plan.frontTools.filter{$0 != .lyrics} : plan.frontTools
-                ForEach(tailTools){w in toolPreview(w)}
+                ForEach(plan.frontTools){w in toolPreview(w)}
                 if !plan.extraTools.isEmpty {
                     chip(l.prefs.features.zh ? "更多":"More"){m.moreTools=true}.frame(width:62)
                 }
@@ -234,18 +204,6 @@ struct EditorView:View {
             Text(text).foregroundStyle(.secondary)
         }
     }
-    func permissionRow(_ name:String,_ note:String,_ pane:String)->some View {
-        HStack(spacing:12) {
-            Text(name).frame(width:126,alignment:.leading)
-            Text(note).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
-            Spacer()
-            Button("打开设置"){
-                if let url=URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_"+pane) {
-                    NSWorkspace.shared.open(url)
-                }
-            }.accessibilityLabel("打开"+name+"设置")
-        }
-    }
     var home:some View {
         VStack(alignment:.leading,spacing:16){
             HStack{
@@ -259,19 +217,10 @@ struct EditorView:View {
             status("当前布局",m.initial==nil ? "使用默认方案":"已识别本机配置",m.initial != nil)
             Divider()
             HStack {
-                Text("首次使用 · 权限清单").font(.headline)
+                Text("如果 Esc 或截图键无响应，请检查 MTMR 的辅助功能和自动化权限。").foregroundStyle(.secondary)
                 Spacer()
-                if let url=m.mtmr {
-                    Button("在访达中显示 MTMR"){NSWorkspace.shared.activateFileViewerSelecting([url])}
-                }
+                Button("打开辅助功能"){NSWorkspace.shared.open(URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)}
             }
-            Text("先启动 MTMR。下面的授权对象是 MTMR。系统会按功能分别确认，随时可在隐私与安全性中撤销。")
-                .foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
-            permissionRow("辅助功能","Esc、截图和模拟按键需要。请在列表中打开 MTMR。","Accessibility")
-            permissionRow("自动化","首次使用快捷键时允许控制“系统事件”。播放控制按需授权。","Automation")
-            permissionRow("屏幕录制 · 可选","仅网易云备用识别使用。一般布局和性能监控无需开启。","ScreenCapture")
-            Text("建议先打开实体实时预览，试按截图键。若自动化列表为空，先触发一次相关操作。无需授予完全磁盘访问权限。")
-                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
         }.panel()
     }
     func tile(_ app:Shortcut,_ i:Int)->some View {
@@ -553,7 +502,7 @@ struct EditorView:View {
                 Image(nsImage:NSApp.applicationIconImage).resizable().frame(width:41,height:41)
                 VStack(alignment:.leading,spacing:3){
                     Text("TouchBar Pulse").font(.system(size:15,weight:.bold))
-                    Text("0.9.0  ·  测试版").font(.caption).foregroundStyle(.secondary)
+                    Text("0.8.1  ·  测试版").font(.caption).foregroundStyle(.secondary)
                 }
             }.padding(.bottom,23)
             ForEach(Page.allCases,id:\.self){page in
@@ -585,7 +534,6 @@ struct EditorView:View {
         case .apps:apps
         case .layout:arrangement
         case .widgets:widgetsPanel
-        case .arcade:arcadePanel
         case .stats:stats
         case .plans:plans
         case .restore:restore

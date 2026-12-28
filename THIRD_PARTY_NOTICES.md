@@ -30,21 +30,9 @@ SOFTWARE.
 
 ## [niw/HapticKey](https://github.com/niw/HapticKey)
 
-Yoshimasa Niwa。TouchBar Pulse 集成了其触觉反馈核心模块（MIT License），完整原文见 `Resources/Licenses/HapticKey-MIT.txt`。
+Yoshimasa Niwa。仅链接到独立触觉反馈工具，未捆绑程序或源码。
 
-## [yuhuili/TouchBarDino](https://github.com/yuhuili/TouchBarDino)
-
-Yuhui Li。TouchBar Pulse 集成了其小恐龙跳跃互动模块（MIT License），完整原文见 `Resources/Licenses/TouchBarDino-MIT.txt`。
-
-## [henryefranks/pac-bar](https://github.com/henryefranks/pac-bar)
-
-Henry Franks。TouchBar Pulse 集成了其吃豆人游戏场景（MIT License），完整原文见 `Resources/Licenses/pac-bar-MIT.txt`。
-
-## [insidegui/TouchBarSpaceFight](https://github.com/insidegui/TouchBarSpaceFight)
-
-Guilherme Rambo。TouchBar Pulse 集成了其太空战机游戏逻辑（BSD-2-Clause License），完整原文见 `Resources/Licenses/TouchBarSpaceFight-BSD-2-Clause.txt`。
-
-[HapticKey Upstream license](https://github.com/niw/HapticKey/blob/master/LICENSE)
+[Upstream license](https://github.com/niw/HapticKey/blob/master/LICENSE)
 
 Copyright (c) 2017-2021 Yoshimasa Niwa
 

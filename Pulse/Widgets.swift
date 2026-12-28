@@ -3,66 +3,6 @@ import UniformTypeIdentifiers
 
 // Configuration adapter for MTMR by Anton Palgunov and contributors.
 // https://github.com/Toxblh/MTMR (MIT). See THIRD_PARTY_NOTICES.md.
-enum LyricColor:String,Codable,CaseIterable {
-    case red,amber,green,cyan,blue,magenta,white
-    var title:String {
-        switch self {
-        case .red:return "红色"
-        case .amber:return "金黄"
-        case .green:return "绿色"
-        case .cyan:return "青色"
-        case .blue:return "蓝色"
-        case .magenta:return "紫色"
-        case .white:return "纯白"
-        }
-    }
-    var sgr:Int {
-        switch self {
-        case .red:return 91
-        case .amber:return 93
-        case .green:return 92
-        case .cyan:return 96
-        case .blue:return 94
-        case .magenta:return 95
-        case .white:return 97
-        }
-    }
-    var color:Color {
-        switch self {
-        case .red:return Color(red:1.0,green:0.30,blue:0.28)
-        case .amber:return Color(red:1.0,green:0.80,blue:0.24)
-        case .green:return Color(red:0.28,green:0.90,blue:0.45)
-        case .cyan:return Color(red:0.30,green:0.88,blue:0.95)
-        case .blue:return Color(red:0.35,green:0.65,blue:1.0)
-        case .magenta:return Color(red:0.85,green:0.48,blue:1.0)
-        case .white:return .white
-        }
-    }
-}
-enum LyricBaseColor:String,Codable,CaseIterable {
-    case white,gray,dim
-    var title:String {
-        switch self {
-        case .white:return "亮白"
-        case .gray:return "浅灰"
-        case .dim:return "暗灰"
-        }
-    }
-    var sgr:Int {
-        switch self {
-        case .white:return 97
-        case .gray:return 37
-        case .dim:return 90
-        }
-    }
-    var color:Color {
-        switch self {
-        case .white:return Color.white.opacity(0.95)
-        case .gray:return Color.white.opacity(0.68)
-        case .dim:return Color.white.opacity(0.42)
-        }
-    }
-}
 enum LyricPlayer:String,Codable,CaseIterable {
     case netease,qq,apple,spotify
     var title:String {
@@ -75,7 +15,7 @@ enum LyricPlayer:String,Codable,CaseIterable {
     }
 }
 enum Widget:String,Codable,CaseIterable,Identifiable {
-    case dock, pomodoro, timeButton, music, lyrics, airpodsBattery, weather, currency, nightShift, dnd, displaySleep, volume, brightness
+    case dock, pomodoro, timeButton, music, lyrics, airpodsBattery, volume, brightness
     var id:String { rawValue }
     var title:String {
         switch self {
@@ -85,11 +25,6 @@ enum Widget:String,Codable,CaseIterable,Identifiable {
         case .lyrics:return "同步歌词"
         case .music:return "正在播放"
         case .airpodsBattery:return "AirPods 电量"
-        case .weather:return "实时天气"
-        case .currency:return "实时汇率"
-        case .nightShift:return "夜览模式"
-        case .dnd:return "专注勿扰"
-        case .displaySleep:return "一键息屏"
         case .volume:return "音量滑块"
         case .brightness:return "亮度滑块"
         }
@@ -102,11 +37,6 @@ enum Widget:String,Codable,CaseIterable,Identifiable {
         case .lyrics:return "text.bubble"
         case .music:return "music.note"
         case .airpodsBattery:return "airpods"
-        case .weather:return "cloud.sun"
-        case .currency:return "dollarsign.arrow.circlepath"
-        case .nightShift:return "moon.stars"
-        case .dnd:return "moon.fill"
-        case .displaySleep:return "display"
         case .volume:return "speaker.wave.2"
         case .brightness:return "sun.max"
         }
@@ -123,9 +53,6 @@ enum Widget:String,Codable,CaseIterable,Identifiable {
         case .lyrics:return 264
         case .music:return 146
         case .airpodsBattery:return 182
-        case .weather:return 84
-        case .currency:return 104
-        case .nightShift,.dnd,.displaySleep:return 56
         case .volume,.brightness:return 174
         }
     }
@@ -137,11 +64,6 @@ enum Widget:String,Codable,CaseIterable,Identifiable {
         case .lyrics:return "按播放器选择桌面歌词或本地 LRC。独立使用即可。"
         case .music:return "由 MTMR 读取播放信息，可能需要自动化权限。"
         case .airpodsBattery:return "未连接时自动隐藏。设备地址仅保存在本机，导出时移除。"
-        case .weather:return "由 MTMR（MIT）读取天气温度，需要系统定位权限。"
-        case .currency:return "由 MTMR（MIT）从 Coinbase 获取实时货币汇率。"
-        case .nightShift:return "由 MTMR（MIT）提供，一键开关屏幕夜览。"
-        case .dnd:return "由 MTMR（MIT）提供，一键切换系统勿扰状态。"
-        case .displaySleep:return "由 MTMR（MIT）提供，轻点立即关闭显示器。"
         case .volume,.brightness:return "在实体栏上滑动调节。"
         }
     }
@@ -155,21 +77,6 @@ struct Toolbox:Codable,Equatable {
         set {lyricSource=newValue}
     }
     var address=""
-    var currencyFrom:String?
-    var currencyTo:String?
-    var fromCode:String {["USD","EUR","JPY","HKD","GBP"].contains(currencyFrom ?? "") ? currencyFrom! : "USD"}
-    var toCode:String {["CNY","USD","EUR","HKD"].contains(currencyTo ?? "") ? currencyTo! : "CNY"}
-    var lyricWidth:Int?
-    var lyricAlign:String?
-    var lyricColor:LyricColor?
-    var lyricBaseColor:LyricBaseColor?
-    var lyricKaraoke:Bool?
-    var activeColor:LyricColor {lyricColor ?? .red}
-    var dimColor:LyricBaseColor {lyricBaseColor ?? .gray}
-    var karaokeEnabled:Bool {lyricKaraoke ?? true}
-    var lyricSpan:Int {max(120,min(420,lyricWidth ?? 264))}
-    var lyricPosition:String {["left","center","right"].contains(lyricAlign ?? "") ? (lyricAlign ?? "right") : "right"}
-    func span(_ w:Widget)->Int {w == .lyrics ? lyricSpan : w.span}
     var paired:Bool {address.range(of:"^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$",options:.regularExpression) != nil && address.utf8.count==17}
     var active:[Widget] {Widget.allCases.filter{enabled.contains($0) && ($0 != .airpodsBattery || paired)}}
     var width:Int {active.isEmpty ? 0:76}
@@ -186,9 +93,6 @@ struct Toolbox:Codable,Equatable {
             case .pomodoro:row["workTime"]=work*60;row["restTime"]=rest*60;row["width"]=104
             case .timeButton:row["formatTemplate"]="HH:mm";row["width"]=84
             case .airpodsBattery:row["device"]=address.uppercased();row["width"]=182
-            case .weather:row["refreshInterval"]=1800;row["units"]="metric";row["icon_type"]="text";row["width"]=84
-            case .currency:row["refreshInterval"]=600;row["from"]=fromCode;row["to"]=toCode;row["full"]=false;row["width"]=104
-            case .nightShift,.dnd,.displaySleep:row["width"]=56
             case .lyrics:
                 row["type"]="shellScriptTitledButton"
                 row["source"]=["filePath":script]
@@ -200,8 +104,8 @@ struct Toolbox:Codable,Equatable {
                 row["image"]=["systemName":widget == .volume ? "speaker.wave.2.fill":"sun.max.fill"]
                 row["refreshInterval"]=0.5
             }
-            row["align"]=overflow ? "center" : (widget == .lyrics ? lyricPosition : align)
-            row["width"]=span(widget) - (widget.slider ? 46:0)
+            row["align"]=align
+            row["width"]=widget.span - (widget.slider ? 46:0)
             rows.append(row)
         }
         return rows
@@ -223,12 +127,6 @@ struct Toolbox:Codable,Equatable {
             let media=children.filter{["music","shellScriptTitledButton"].contains($0["type"] as? String ?? "")}
             children.removeAll{["music","shellScriptTitledButton"].contains($0["type"] as? String ?? "")}
             children.append(["type":"group","title":zh ? "音乐":"Audio","width":76,"align":"center","items":[close]+media])
-        }
-        if children.reduce(52,{$0+($1["width"] as? Int ?? 0)})>912 {
-            let utilTypes=Set(["weather","currency","nightShift","dnd","displaySleep"])
-            let utils=children.filter{utilTypes.contains($0["type"] as? String ?? "")}
-            children.removeAll{utilTypes.contains($0["type"] as? String ?? "")}
-            children.append(["type":"group","title":zh ? "实用":"Tools","width":76,"align":"center","items":[close]+utils])
         }
         return ["type":"group","title":zh ? "更多":"More","align":"right","width":width,"items":[close]+children]
     }
@@ -269,43 +167,6 @@ extension EditorView {
                 }
                 if widget == .lyrics && opt.tools.enabled.contains(.lyrics) {
                     VStack(alignment:.leading,spacing:8){
-                        Picker("位置",selection:Binding(get:{opt.tools.lyricPosition},set:{pos in
-                            m.edit{$0.prefs.tools.lyricAlign=pos}
-                        })){
-                            Text("靠左").tag("left")
-                            Text("居中").tag("center")
-                            Text("靠右").tag("right")
-                        }.pickerStyle(.segmented)
-                        HStack{
-                            Text("歌词宽度").frame(width:72,alignment:.leading)
-                            Slider(value:Binding(get:{Double(opt.tools.lyricSpan)},set:{v in
-                                m.edit{$0.prefs.tools.lyricWidth=Int(v.rounded())}
-                            }),in:120...420,step:8)
-                            Text("\(opt.tools.lyricSpan) pt").monospacedDigit().foregroundStyle(.secondary).frame(width:56,alignment: .trailing)
-                        }
-                        HStack(spacing:10){
-                            Text("高亮颜色").frame(width:72,alignment:.leading)
-                            ForEach(LyricColor.allCases,id:\.self){c in
-                                Button{
-                                    m.edit{$0.prefs.tools.lyricColor=c}
-                                }label:{
-                                    Circle().fill(c.color).frame(width:20,height:20)
-                                        .overlay(Circle().stroke(Color.primary.opacity(opt.tools.activeColor == c ? 0.9:0.18),lineWidth:opt.tools.activeColor == c ? 2.5:1))
-                                }.buttonStyle(.plain).help(c.title)
-                            }
-                            Spacer()
-                            Toggle("逐字覆盖",isOn:Binding(get:{opt.tools.karaokeEnabled},set:{v in
-                                m.edit{$0.prefs.tools.lyricKaraoke=v}
-                            })).toggleStyle(.switch).controlSize(.small)
-                        }
-                        HStack{
-                            Text("未唱底色").frame(width:72,alignment:.leading)
-                            Picker("未唱底色",selection:Binding(get:{opt.tools.dimColor},set:{c in
-                                m.edit{$0.prefs.tools.lyricBaseColor=c}
-                            })){
-                                ForEach(LyricBaseColor.allCases,id:\.self){c in Text(c.title).tag(c)}
-                            }.labelsHidden().pickerStyle(.segmented).frame(width:210)
-                        }
                         Picker("播放器",selection:setting(\.prefs.tools.selectedPlayer)){
                             ForEach(LyricPlayer.allCases,id:\.self){p in Text(p.title).tag(p)}
                         }.pickerStyle(.segmented)
@@ -361,18 +222,6 @@ extension EditorView {
                         TextField("蓝牙地址 AA:BB:CC:DD:EE:FF",text:setting(\.prefs.tools.address)).textFieldStyle(.roundedBorder).frame(width:258)
                         Text(opt.tools.paired ? "已配置":"请填写地址后启用").foregroundStyle(.secondary)
                         Button("打开系统信息"){NSWorkspace.shared.open(URL(fileURLWithPath:"/System/Applications/Utilities/System Information.app"))}
-                    }.padding(.leading,36)
-                }
-                if widget == .currency && opt.tools.enabled.contains(widget) {
-                    HStack(spacing:12){
-                        Text("货币对").foregroundStyle(.secondary)
-                        Picker("货币对",selection:Binding(get:{opt.tools.fromCode},set:{v in m.edit{$0.prefs.tools.currencyFrom=v;$0.prefs.tools.currencyTo="CNY"}})){
-                            Text("USD → CNY").tag("USD")
-                            Text("EUR → CNY").tag("EUR")
-                            Text("JPY → CNY").tag("JPY")
-                            Text("HKD → CNY").tag("HKD")
-                            Text("GBP → CNY").tag("GBP")
-                        }.labelsHidden().pickerStyle(.segmented).frame(width:400)
                     }.padding(.leading,36)
                 }
             }

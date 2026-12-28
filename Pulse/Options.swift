@@ -293,15 +293,15 @@ struct BarPlan {
         let baseWidth=pref.margin+fixed()+required(n,slot)
         let active=pref.tools.active
         var space=912-baseWidth
-        if active.reduce(0,{$0+pref.tools.span($1)})>space {space-=pref.tools.width}
+        if active.reduce(0,{$0+$1.span})>space {space-=pref.tools.width}
         var chosen=Set<Widget>()
-        for w in active.filter({$0 == .lyrics})+active.filter({$0.slider})+active.filter({!$0.slider && $0 != .lyrics}) where pref.tools.span(w)<=space {
+        for w in active.filter({$0 == .lyrics})+active.filter({$0.slider})+active.filter({!$0.slider && $0 != .lyrics}) where w.span<=space {
             chosen.insert(w)
-            space-=pref.tools.span(w)
+            space-=w.span
         }
         frontTools=active.filter{chosen.contains($0)}
         extraTools=active.filter{!chosen.contains($0)}
-        let used=baseWidth+frontTools.reduce(0,{$0+pref.tools.span($1)})+(extraTools.isEmpty ? 0:pref.tools.width)
+        let used=baseWidth+frontTools.reduce(0,{$0+$1.span})+(extraTools.isEmpty ? 0:pref.tools.width)
         self.sizes=sizes
         self.hidden=parts.filter{overflow.contains($0)}
         self.primary=parts.filter{!overflow.contains($0)}

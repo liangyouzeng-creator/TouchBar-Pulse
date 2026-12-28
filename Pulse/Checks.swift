@@ -86,14 +86,8 @@ import AppKit
         precondition(simple.plan.extraTools.isEmpty && simple.plan.frontTools == [.volume,.brightness])
         precondition(direct.suffix(4).compactMap{$0["type"] as? String} == ["staticButton","volume","staticButton","brightness"])
         variants.append(simple)
-        for widget in Widget.allCases {
-            simple.prefs.tools.enabled=[widget]
-            simple.prefs.tools.address=tools.prefs.tools.address
-            let plan=simple.plan
-            precondition(plan.fits && plan.used<=912 && Set(plan.frontTools+plan.extraTools)==Set(simple.prefs.tools.active))
-        }
         for mask in 0..<256 {
-            simple.prefs.tools.enabled=Array(Widget.allCases.prefix(8)).enumerated().filter{mask & (1 << $0.offset) != 0}.map{$0.element}
+            simple.prefs.tools.enabled=Widget.allCases.enumerated().filter{mask & (1 << $0.offset) != 0}.map{$0.element}
             simple.prefs.tools.address=tools.prefs.tools.address
             let plan=simple.plan
             precondition(plan.fits && plan.used<=912 && Set(plan.frontTools+plan.extraTools)==Set(simple.prefs.tools.active))

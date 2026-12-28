@@ -8,7 +8,7 @@ A native SwiftUI editor for MTMR with live Touch Bar preview, app shortcuts and 
 
 ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-222222?logo=apple&logoColor=white)
 ![SwiftUI](https://img.shields.io/badge/SwiftUI-native-087F78)
-![Beta](https://img.shields.io/badge/version-0.9.0%20Beta-2271B3)
+![Beta](https://img.shields.io/badge/version-0.8.1%20Beta-2271B3)
 
 [快速开始](#快速开始) · [功能演示](#功能演示) · [备份与恢复](#备份与恢复) · [English](docs/README.en.md)
 
@@ -20,17 +20,7 @@ TouchBar Pulse 为带 Touch Bar 的 MacBook Pro 提供中文图形编辑器。�
 
 **空间不够时怎么办？** 自动适配会优先为前四个应用入口留位，先缩短监控读数，再把部分指标收进「状态」。其余应用可从「•••」打开。关闭监控后，空位会重新分给已启用的组件。
 
-## 0.9.0 Beta · 开源扩展
-
-在侧栏打开「开源扩展」，可以调节 HapticKey 触觉反馈，或启动 TouchBarDino、Pac-Bar 和 TouchBarSpaceFight 三款小游戏。触觉反馈需要给 TouchBar Pulse 授予辅助功能权限。游戏使用系统图标和几何图形，不附带上游游戏图片、音乐或音效。[作者与许可](THIRD_PARTY_NOTICES.md)
-
-同步歌词使用本地带时间戳的歌词文件，缺少歌词时保持空白。安装与权限说明见[安装指南](docs/INSTALL.md)。
-
 ## 快速开始
-
-**[安装与权限清单](docs/INSTALL.md) · [交给 AI 安装](AI_INSTALL.md)**
-
-已有本地 DMG 测试包时，双击安装器并选「安装并打开」。该测试包尚未公证。从源码安装可在仓库根目录执行 `bash Installer/install.sh --install`，自动复用或安装 MTMR。以下是手动构建方式。
 
 需要带 Touch Bar 的 MacBook Pro、macOS 13 或更高版本，以及 Apple 命令行开发工具。当前提供源码构建版，默认界面为中文。其他 Mac 无法使用实体预览。
 
@@ -43,7 +33,7 @@ TouchBar Pulse 为带 Touch Bar 的 MacBook Pro 提供中文图形编辑器。�
 
 ```bash
 bash Pulse/build.sh
-open "TouchBar Pulse 0.9.0.app"
+open "TouchBar Pulse 0.8.1.app"
 ```
 
 4. 在「快捷应用」里从访达拖入一个应用，打开「实体实时预览」，试着将它移到最左边。关闭预览可恢复原布局，满意后点击「应用更改」。

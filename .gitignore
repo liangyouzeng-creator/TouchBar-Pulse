@@ -8,5 +8,3 @@ backups/
 monitor
 test/
 .build/
-
-dist/
