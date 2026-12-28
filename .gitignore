@@ -1,0 +1,10 @@
+.DS_Store
+*.app/
+*.zip
+*.dmg
+*.log
+items.json*
+backups/
+monitor
+test/
+.build/
