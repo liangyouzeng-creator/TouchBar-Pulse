@@ -86,6 +86,22 @@ import AppKit
         precondition(simple.plan.extraTools.isEmpty && simple.plan.frontTools == [.volume,.brightness])
         precondition(direct.suffix(4).compactMap{$0["type"] as? String} == ["staticButton","volume","staticButton","brightness"])
         variants.append(simple)
+        for position in ["left","center","right"] {
+            var saved=simple
+            saved.prefs.tools.enabled=[.lyrics]
+            saved.prefs.tools.lyricAlign=position
+            saved.prefs.tools.lyricWidth=416
+            saved.prefs.tools.lyricColor = .cyan
+            saved.prefs.tools.lyricBaseColor = .dim
+            saved.prefs.tools.lyricKaraoke = true
+            let config=try store.render(saved)
+            precondition(imported(config)==saved)
+            let rows=try parse(config).filter{($0["type"] as? String)=="shellScriptTitledButton"}
+            precondition(rows.count==1 && rows[0]["width"] as? Int==416 && rows[0]["align"] as? String==position)
+            let path=(rows[0]["source"] as! Item)["filePath"] as! String
+            let body=try String(contentsOfFile:path,encoding:.utf8)
+            precondition(body.contains("netease 96 90 1 416") && !body.contains("touchbar_pulse_frame"))
+        }
         for mask in 0..<256 {
             simple.prefs.tools.enabled=Widget.allCases.enumerated().filter{mask & (1 << $0.offset) != 0}.map{$0.element}
             simple.prefs.tools.address=tools.prefs.tools.address

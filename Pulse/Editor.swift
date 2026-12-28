@@ -106,7 +106,7 @@ final class AppDelegate:NSObject,NSApplicationDelegate {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var delegate
     @StateObject private var model = Editor(store:Store(root:fm.urls(for:.applicationSupportDirectory,in:.userDomainMask)[0]))
     var body:some Scene {
-        Window("TouchBar Pulse 0.8.1",id:"pulse"){ EditorView(model:model) }
+        Window("Touch Bar pulse最终版",id:"pulse"){ EditorView(model:model) }
             .windowResizability(.contentSize).windowStyle(.hiddenTitleBar)
     }
 }

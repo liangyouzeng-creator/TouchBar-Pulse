@@ -3,6 +3,66 @@ import UniformTypeIdentifiers
 
 // Configuration adapter for MTMR by Anton Palgunov and contributors.
 // https://github.com/Toxblh/MTMR (MIT). See THIRD_PARTY_NOTICES.md.
+enum LyricColor:String,Codable,CaseIterable {
+    case red,amber,green,cyan,blue,magenta,white
+    var title:String {
+        switch self {
+        case .red:return "红色"
+        case .amber:return "金黄"
+        case .green:return "绿色"
+        case .cyan:return "青色"
+        case .blue:return "蓝色"
+        case .magenta:return "紫色"
+        case .white:return "纯白"
+        }
+    }
+    var sgr:Int {
+        switch self {
+        case .red:return 91
+        case .amber:return 93
+        case .green:return 92
+        case .cyan:return 96
+        case .blue:return 94
+        case .magenta:return 95
+        case .white:return 97
+        }
+    }
+    var color:Color {
+        switch self {
+        case .red:return Color(red:1.0,green:0.30,blue:0.28)
+        case .amber:return Color(red:1.0,green:0.80,blue:0.24)
+        case .green:return Color(red:0.28,green:0.90,blue:0.45)
+        case .cyan:return Color(red:0.30,green:0.88,blue:0.95)
+        case .blue:return Color(red:0.35,green:0.65,blue:1.0)
+        case .magenta:return Color(red:0.85,green:0.48,blue:1.0)
+        case .white:return .white
+        }
+    }
+}
+enum LyricBaseColor:String,Codable,CaseIterable {
+    case white,gray,dim
+    var title:String {
+        switch self {
+        case .white:return "亮白"
+        case .gray:return "浅灰"
+        case .dim:return "暗灰"
+        }
+    }
+    var sgr:Int {
+        switch self {
+        case .white:return 97
+        case .gray:return 37
+        case .dim:return 90
+        }
+    }
+    var color:Color {
+        switch self {
+        case .white:return Color.white.opacity(0.95)
+        case .gray:return Color.white.opacity(0.68)
+        case .dim:return Color.white.opacity(0.42)
+        }
+    }
+}
 enum LyricPlayer:String,Codable,CaseIterable {
     case netease,qq,apple,spotify
     var title:String {
@@ -77,6 +137,17 @@ struct Toolbox:Codable,Equatable {
         set {lyricSource=newValue}
     }
     var address=""
+    var lyricWidth:Int?
+    var lyricAlign:String?
+    var lyricColor:LyricColor?
+    var lyricBaseColor:LyricBaseColor?
+    var lyricKaraoke:Bool?
+    var activeColor:LyricColor {lyricColor ?? .red}
+    var dimColor:LyricBaseColor {lyricBaseColor ?? .gray}
+    var karaokeEnabled:Bool {lyricKaraoke ?? true}
+    var lyricSpan:Int {max(120,min(420,lyricWidth ?? 264))}
+    var lyricPosition:String {["left","center","right"].contains(lyricAlign ?? "") ? (lyricAlign ?? "right") : "right"}
+    func span(_ w:Widget)->Int {w == .lyrics ? lyricSpan : w.span}
     var paired:Bool {address.range(of:"^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$",options:.regularExpression) != nil && address.utf8.count==17}
     var active:[Widget] {Widget.allCases.filter{enabled.contains($0) && ($0 != .airpodsBattery || paired)}}
     var width:Int {active.isEmpty ? 0:76}
@@ -97,15 +168,15 @@ struct Toolbox:Codable,Equatable {
                 row["type"]="shellScriptTitledButton"
                 row["source"]=["filePath":script]
                 row["bordered"]=false
-                row["refreshInterval"]=1
+                row["refreshInterval"]=karaokeEnabled ? 0.25 : 0.5
             case .music:row["width"]=146;row["refreshInterval"]=3
             case .volume,.brightness:
                 rows.append(["type":"staticButton","title":widget.caption(zh),"bordered":false,"width":46,"align":align])
                 row["image"]=["systemName":widget == .volume ? "speaker.wave.2.fill":"sun.max.fill"]
                 row["refreshInterval"]=0.5
             }
-            row["align"]=align
-            row["width"]=widget.span - (widget.slider ? 46:0)
+            row["align"]=overflow ? "center" : (widget == .lyrics ? lyricPosition : align)
+            row["width"]=span(widget) - (widget.slider ? 46:0)
             rows.append(row)
         }
         return rows
@@ -167,11 +238,52 @@ extension EditorView {
                 }
                 if widget == .lyrics && opt.tools.enabled.contains(.lyrics) {
                     VStack(alignment:.leading,spacing:8){
+                        Picker("位置",selection:Binding(get:{opt.tools.lyricPosition},set:{pos in
+                            m.edit{$0.prefs.tools.lyricAlign=pos}
+                        })){
+                            Text("靠左").tag("left")
+                            Text("居中").tag("center")
+                            Text("靠右").tag("right")
+                        }.pickerStyle(.segmented)
+                        HStack{
+                            Text("歌词宽度").frame(width:72,alignment:.leading)
+                            Slider(value:Binding(get:{Double(opt.tools.lyricSpan)},set:{v in
+                                m.edit{$0.prefs.tools.lyricWidth=Int(v.rounded())}
+                            }),in:120...420,step:8)
+                            Text("\(opt.tools.lyricSpan) pt").monospacedDigit().foregroundStyle(.secondary).frame(width:56,alignment: .trailing)
+                        }
+                        HStack(spacing:10){
+                            Text("高亮颜色").frame(width:72,alignment:.leading)
+                            ForEach(LyricColor.allCases,id:\.self){c in
+                                Button{
+                                    m.edit{$0.prefs.tools.lyricColor=c}
+                                }label:{
+                                    Circle().fill(c.color).frame(width:20,height:20)
+                                        .overlay(Circle().stroke(Color.primary.opacity(opt.tools.activeColor == c ? 0.9:0.18),lineWidth:opt.tools.activeColor == c ? 2.5:1))
+                                }.buttonStyle(.plain).help(c.title)
+                            }
+                            Spacer()
+                            Toggle("逐字覆盖",isOn:Binding(get:{opt.tools.karaokeEnabled},set:{v in
+                                m.edit{$0.prefs.tools.lyricKaraoke=v}
+                            })).toggleStyle(.switch).controlSize(.small)
+                        }
+                        HStack{
+                            Text("未唱底色").frame(width:72,alignment:.leading)
+                            Picker("未唱底色",selection:Binding(get:{opt.tools.dimColor},set:{c in
+                                m.edit{$0.prefs.tools.lyricBaseColor=c}
+                            })){
+                                ForEach(LyricBaseColor.allCases,id:\.self){c in Text(c.title).tag(c)}
+                            }.labelsHidden().pickerStyle(.segmented).frame(width:210)
+                        }
                         Picker("播放器",selection:setting(\.prefs.tools.selectedPlayer)){
                             ForEach(LyricPlayer.allCases,id:\.self){p in Text(p.title).tag(p)}
                         }.pickerStyle(.segmented)
+                        if opt.tools.selectedPlayer == .netease {
+                            Toggle("自动匹配在线歌词",isOn:$onlineTimedLyrics).toggleStyle(.switch).controlSize(.small)
+                            Text("本地没有歌词时，向 LRCLIB 查询歌名和歌手。匹配的同步文字保存在「音乐」中。此开关立即生效。").font(.caption).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
+                        }
                         if [.netease,.qq].contains(opt.tools.selectedPlayer) {
-                            Text(opt.tools.selectedPlayer == .netease ? "优先通过 media-control 读取网易云的歌曲和时间，无需桌面歌词。系统数据不可用时才尝试录屏识别。自动匹配「音乐」里的 LRC 和 LyricsX 本地 LRCX，仅显示当前歌词，无匹配时隐藏。" : "开启 QQ 音乐单行桌面歌词，允许 MTMR 使用辅助功能。").fixedSize(horizontal:false,vertical:true)
+                            Text(opt.tools.selectedPlayer == .netease ? "优先通过 media-control 读取网易云的歌曲和时间，无需桌面歌词。系统数据不可用时才尝试录屏识别。自动匹配「音乐」中的 LRC 和 LyricsX 本地 LRCX。无匹配时尝试读取网易云桌面歌词（需 MTMR 辅助功能权限），读不到时留空。逐字覆盖需要时间轴。" : "开启 QQ 音乐单行桌面歌词，允许 MTMR 使用辅助功能。").fixedSize(horizontal:false,vertical:true)
                             Button(opt.tools.selectedPlayer == .netease ? "备用识别 · MTMR 录屏权限":"打开辅助功能设置"){
                                 NSWorkspace.shared.open(URL(string:opt.tools.selectedPlayer == .netease ? "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture":"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
                             }

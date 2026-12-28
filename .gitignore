@@ -7,4 +7,7 @@ items.json*
 backups/
 monitor
 test/
+Vendor/Arcade/
+*.lrc
+*.lrcx
 .build/

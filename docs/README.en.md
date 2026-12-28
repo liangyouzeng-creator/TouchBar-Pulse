@@ -1,4 +1,4 @@
-# TouchBar Pulse
+# Touch Bar pulse最终版
 
 [中文主页](../README.md) · [Playback and permissions](PLAYBACK.md) · [Credits](../THIRD_PARTY_NOTICES.md)
 
@@ -6,13 +6,17 @@ Edit an MTMR layout on a MacBook Pro with a Touch Bar. Drag apps into place, rem
 
 ![TouchBar Pulse layout editor](layout.png)
 
+## Final version
+
+Synced lyrics show the title and artist during the intro and keep the current line highlighted when paused. Optional NetEase matching sends the title and artist to LRCLIB if local timed lyrics are missing. The extensions panel includes HapticKey and three games. Public builds use system symbols without the original game images or audio.
+
 ## Build and run
 
 Use macOS 13 or later and Apple Command Line Tools. Install and start [MTMR](https://github.com/Toxblh/MTMR/releases) first. Download the source ZIP from GitHub, extract it and run these commands at the repository root.
 
 ```bash
 bash Pulse/build.sh
-open "TouchBar Pulse 0.8.1.app"
+open "Touch Bar pulse最终版.app"
 ```
 
 The build uses local ad hoc signing. Back up `~/Library/Application Support/MTMR/items.json` before editing. Pulse replaces the entire configuration on save. It cannot merge custom scripts.

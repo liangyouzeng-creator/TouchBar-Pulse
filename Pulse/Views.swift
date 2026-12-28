@@ -97,7 +97,7 @@ struct LiveBar:View {
                 if !plan.extraApps.isEmpty {
                     chip("•••"){m.moreApps=true}.frame(width:CGFloat(BarPlan.moreWidth)*0.81).help("更多应用")
                 }
-            }.frame(maxWidth:.infinity)
+            }.frame(maxWidth: (plan.frontTools.contains(.lyrics) && l.prefs.tools.lyricPosition == "center") ? nil : .infinity)
         case .esc:Text("esc").padding(.vertical,5).padding(.horizontal,10).background(.white.opacity(0.16),in:RoundedRectangle(cornerRadius:6))
         case .shot:Button{m.page = .layout}label:{Image(systemName:l.prefs.features.key.symbol).font(.system(size:16))}.help("编辑 "+l.prefs.features.key.rawValue+" · "+l.prefs.features.keySpec(l.customShot).0)
         case .battery:Button{NSWorkspace.shared.open(URL(string:"x-apple.systempreferences:com.apple.Battery-Settings.extension")!)}label:{readout(p,m.readings.battery)}.help("打开电池设置")
@@ -130,11 +130,24 @@ struct LiveBar:View {
                 Capsule().fill(Color.white.opacity(0.86)).frame(height:3)
                 Image(systemName:w == .volume ? "speaker.wave.2.fill":"sun.max.fill").font(.system(size:13))
                 Capsule().fill(Color.white.opacity(0.28)).frame(height:3)
+            } else if w == .lyrics {
+                Image(systemName:w.icon).foregroundStyle(l.prefs.tools.activeColor.color)
+                if l.prefs.tools.karaokeEnabled {
+                    HStack(spacing:0){
+                        Text("同步").foregroundStyle(l.prefs.tools.activeColor.color)
+                        Text("歌词").foregroundStyle(l.prefs.tools.dimColor.color)
+                    }.font(.system(size:11,weight:.medium)).lineLimit(1).minimumScaleFactor(0.7)
+                } else {
+                    Text(w.title).foregroundStyle(l.prefs.tools.activeColor.color).font(.system(size:11,weight:.medium)).lineLimit(1).minimumScaleFactor(0.7)
+                }
             } else {
                 Image(systemName:w.icon)
                 Text(w == .dock ? "Dock":w.title).font(.system(size:11)).lineLimit(1).minimumScaleFactor(0.7)
             }
-        }.foregroundStyle(.white).frame(width:CGFloat(w.span)*0.81-2).help(w.title)
+        }.foregroundStyle(.white)
+            .frame(width:CGFloat(l.prefs.tools.span(w))*0.81-2,height:30)
+            .background(w == .lyrics ? Color.white.opacity(0.09) : Color.clear,in:RoundedRectangle(cornerRadius:6))
+            .help(w.title)
     }
     var body:some View {
         let plan=l.plan
@@ -162,14 +175,31 @@ struct LiveBar:View {
                 Label("布局超宽，缩短趋势或启用自动适配",systemImage:"arrow.left.and.right")
             }else{
                 Color.clear.frame(width:CGFloat(l.prefs.margin)*0.78)
-                ForEach(plan.primary){p in
-                    if p == .apps {part(p,plan)}
-                    else {part(p,plan).frame(width:CGFloat(l.size(p))*0.81)}
+                let lyricFront = plan.frontTools.contains(.lyrics)
+                let lyricPos = l.prefs.tools.lyricPosition
+                let appsIdx = plan.primary.firstIndex(of:.apps) ?? plan.primary.count
+                let leftParts = Array(plan.primary.prefix(appsIdx))
+                let rightParts = Array(plan.primary.dropFirst(appsIdx).filter{$0 != .apps})
+                ForEach(leftParts){p in part(p,plan).frame(width:CGFloat(l.size(p))*0.81)}
+                if lyricFront && lyricPos == "left" {
+                    toolPreview(.lyrics)
                 }
+                if plan.primary.contains(.apps) {
+                    part(.apps,plan)
+                }
+                if lyricFront && lyricPos == "center" {
+                    Spacer(minLength:0)
+                    toolPreview(.lyrics)
+                    Spacer(minLength:0)
+                } else if !plan.primary.contains(.apps) {
+                    Spacer(minLength:0)
+                }
+                ForEach(rightParts){p in part(p,plan).frame(width:CGFloat(l.size(p))*0.81)}
                 if !plan.hidden.isEmpty {
                     chip(statusTitle+" "+String(plan.hidden.count)){m.moreStats=true}.frame(width:CGFloat(BarPlan.statusWidth)*0.81).help("查看其他监控")
                 }
-                ForEach(plan.frontTools){w in toolPreview(w)}
+                let tailTools = (lyricFront && lyricPos != "right") ? plan.frontTools.filter{$0 != .lyrics} : plan.frontTools
+                ForEach(tailTools){w in toolPreview(w)}
                 if !plan.extraTools.isEmpty {
                     chip(l.prefs.features.zh ? "更多":"More"){m.moreTools=true}.frame(width:62)
                 }
@@ -182,6 +212,7 @@ struct LiveBar:View {
 }
 
 struct EditorView:View {
+    @AppStorage("OnlineTimedLyrics") var onlineTimedLyrics=false
     @ObservedObject var model:Editor
     var m:Editor {model}
     var l:Layout {m.layout}
@@ -501,8 +532,8 @@ struct EditorView:View {
             HStack(spacing:9){
                 Image(nsImage:NSApp.applicationIconImage).resizable().frame(width:41,height:41)
                 VStack(alignment:.leading,spacing:3){
-                    Text("TouchBar Pulse").font(.system(size:15,weight:.bold))
-                    Text("0.8.1  ·  测试版").font(.caption).foregroundStyle(.secondary)
+                    Text("Touch Bar pulse").font(.system(size:15,weight:.bold)).lineLimit(1).minimumScaleFactor(0.85)
+                    Text("最终版  ·  0.8.1").font(.caption).foregroundStyle(.secondary)
                 }
             }.padding(.bottom,23)
             ForEach(Page.allCases,id:\.self){page in
@@ -534,6 +565,7 @@ struct EditorView:View {
         case .apps:apps
         case .layout:arrangement
         case .widgets:widgetsPanel
+        case .arcade:arcadePanel
         case .stats:stats
         case .plans:plans
         case .restore:restore

@@ -1,5 +1,7 @@
 # Third-party notices
 
+公开仓库不包含上游游戏图像与音频。游戏使用系统符号与几何图形作为替代。网易云同步歌词可选用 [LRCLIB](https://lrclib.net/) 的文字查询服务，仓库不包含歌词。
+
 ## [Toxblh/MTMR](https://github.com/Toxblh/MTMR)
 
 Anton Palgunov 与贡献者。Pulse 生成 MTMR 配置，Dock、番茄钟、时钟、媒体、电量、音量和亮度由用户另装的 MTMR 提供。
@@ -30,9 +32,21 @@ SOFTWARE.
 
 ## [niw/HapticKey](https://github.com/niw/HapticKey)
 
-Yoshimasa Niwa。仅链接到独立触觉反馈工具，未捆绑程序或源码。
+Yoshimasa Niwa。TouchBar Pulse 集成了其触觉反馈核心模块（MIT License），完整原文见 `Resources/Licenses/HapticKey-MIT.txt`。
 
-[Upstream license](https://github.com/niw/HapticKey/blob/master/LICENSE)
+## [yuhuili/TouchBarDino](https://github.com/yuhuili/TouchBarDino)
+
+Yuhui Li。TouchBar Pulse 集成了其小恐龙跳跃互动模块（MIT License），完整原文见 `Resources/Licenses/TouchBarDino-MIT.txt`。
+
+## [henryefranks/pac-bar](https://github.com/henryefranks/pac-bar)
+
+Henry Franks。TouchBar Pulse 集成了其吃豆人游戏场景（MIT License），完整原文见 `Resources/Licenses/pac-bar-MIT.txt`。
+
+## [insidegui/TouchBarSpaceFight](https://github.com/insidegui/TouchBarSpaceFight)
+
+Guilherme Rambo。TouchBar Pulse 集成了其太空战机游戏逻辑（BSD-2-Clause License），完整原文见 `Resources/Licenses/TouchBarSpaceFight-BSD-2-Clause.txt`。
+
+[HapticKey Upstream license](https://github.com/niw/HapticKey/blob/master/LICENSE)
 
 Copyright (c) 2017-2021 Yoshimasa Niwa
 

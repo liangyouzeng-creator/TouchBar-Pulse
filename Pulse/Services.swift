@@ -2,13 +2,14 @@ import SwiftUI
 import IOKit
 
 enum Page:String,CaseIterable {
-    case home="使用引导", apps="快捷应用", layout="布局编辑", stats="性能监控",widgets="组件库", plans="配置方案", restore="恢复与备份"
+    case home="使用引导", apps="快捷应用", layout="布局编辑", stats="性能监控",widgets="组件库", arcade="开源扩展", plans="配置方案", restore="恢复与备份"
     var icon:String {
         switch self {
         case .home:return "house"
         case .apps:return "square.grid.2x2"
         case .layout:return "slider.horizontal.3"
         case .widgets:return "square.grid.3x3"
+        case .arcade:return "sparkles"
         case .stats:return "waveform.path.ecg"
         case .plans:return "square.stack.3d.up"
         case .restore:return "clock.arrow.circlepath"
@@ -131,7 +132,7 @@ extension Editor {
     func exportPlan(){
         let panel=NSSavePanel()
         panel.allowedContentTypes=[.json]
-        panel.nameFieldStringValue="TouchBar Pulse.json"
+        panel.nameFieldStringValue="Touch Bar pulse最终版.json"
         guard panel.runModal() == .OK,let url=panel.url else{return}
         do {
             guard url.standardizedFileURL != store.live.standardizedFileURL else{throw Failure("请选择其他文件，不能覆盖 MTMR 配置。")}

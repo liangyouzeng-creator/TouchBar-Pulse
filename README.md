@@ -1,6 +1,6 @@
 <div align="center">
 
-# TouchBar Pulse
+# Touch Bar pulse最终版
 
 **拖动一个按钮，就能在 MacBook Pro 的 Touch Bar 上看到效果。**
 
@@ -8,7 +8,7 @@ A native SwiftUI editor for MTMR with live Touch Bar preview, app shortcuts and 
 
 ![macOS 13+](https://img.shields.io/badge/macOS-13%2B-222222?logo=apple&logoColor=white)
 ![SwiftUI](https://img.shields.io/badge/SwiftUI-native-087F78)
-![Beta](https://img.shields.io/badge/version-0.8.1%20Beta-2271B3)
+![Final](https://img.shields.io/badge/version-0.8.1%20Final-2271B3)
 
 [快速开始](#快速开始) · [功能演示](#功能演示) · [备份与恢复](#备份与恢复) · [English](docs/README.en.md)
 
@@ -16,9 +16,15 @@ A native SwiftUI editor for MTMR with live Touch Bar preview, app shortcuts and 
 
 ![布局编辑器，可拖动 Esc、功能键、应用和监控，顶部显示整条 Touch Bar 的预览](docs/layout.png)
 
-TouchBar Pulse 为带 Touch Bar 的 MacBook Pro 提供中文图形编辑器。你可以把常用应用放在手指最容易够到的位置，给截图键换个动作，再用剩余空间显示系统状态。Pulse 生成配置，由 [MTMR](https://github.com/Toxblh/MTMR) 在实体触控栏上显示。
+Touch Bar pulse最终版 为带 Touch Bar 的 MacBook Pro 提供中文图形编辑器。你可以把常用应用放在手指最容易够到的位置，给截图键换个动作，再用剩余空间显示系统状态。Pulse 生成配置，由 [MTMR](https://github.com/Toxblh/MTMR) 在实体触控栏上显示。
 
 **空间不够时怎么办？** 自动适配会优先为前四个应用入口留位，先缩短监控读数，再把部分指标收进「状态」。其余应用可从「•••」打开。关闭监控后，空位会重新分给已启用的组件。
+
+## 最终版功能
+
+- **同步歌词** 支持调整歌词位置、宽度、高亮颜色、底色和逐字覆盖。前奏显示歌名与歌手，暂停保留当前歌词和高亮进度，继续播放时恢复同步。
+- **网易云自动匹配** 在「组件库 → 同步歌词」中开启。缺少本地歌词时，仅将歌名和歌手发送给 [LRCLIB](https://lrclib.net/) 查询同步文字。可随时关闭。[播放与权限说明](docs/PLAYBACK.md)
+- **开源扩展** 集成 HapticKey 触觉反馈和 TouchBarDino、Pac-Bar、TouchBarSpaceFight 三款小游戏。公开源码使用系统图标和几何图形，不附带原游戏图片、音乐或音效。[作者及许可](THIRD_PARTY_NOTICES.md)
 
 ## 快速开始
 
@@ -33,7 +39,7 @@ TouchBar Pulse 为带 Touch Bar 的 MacBook Pro 提供中文图形编辑器。�
 
 ```bash
 bash Pulse/build.sh
-open "TouchBar Pulse 0.8.1.app"
+open "Touch Bar pulse最终版.app"
 ```
 
 4. 在「快捷应用」里从访达拖入一个应用，打开「实体实时预览」，试着将它移到最左边。关闭预览可恢复原布局，满意后点击「应用更改」。
@@ -55,7 +61,7 @@ open "TouchBar Pulse 0.8.1.app"
 - **独立功能键**可以放到 Esc 或应用区的另一侧，用于截图、复制、搜索或自定义组合键。
 - **工具组件**包括动态 Dock、番茄钟、时钟、正在播放、音量、亮度和 AirPods 电量。音量和亮度带独立标签，排不下的组件会进入「更多」。
 - **配置方案**可以为工作和娱乐各存一套布局。分享时使用应用内导出，导入后需重新确认应用匹配和设备信息。
-- **同步歌词**为实验功能，独立于「正在播放」。无匹配时不显示歌名、进度或提示。详见[播放器和权限说明](docs/PLAYBACK.md)。
+- **同步歌词**为实验功能，独立于「正在播放」。前奏和在线匹配期间先显示歌名与歌手，第一句开始后只显示歌词。详见[播放器和权限说明](docs/PLAYBACK.md)。
 
 </details>
 
