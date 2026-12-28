@@ -156,14 +156,43 @@ struct Store {
         try fm.createDirectory(at:session,withIntermediateDirectories:true)
         let lyricScript=session.appendingPathComponent("lyrics.sh")
         if opt.tools.active.contains(.lyrics) {
-            let cmd="#!/bin/sh\nexec "+quote(dir.appendingPathComponent("lyrics").path)+" "+opt.tools.selectedPlayer.rawValue+"\n"
+            let pArgs = "\(opt.tools.selectedPlayer.rawValue) \(opt.tools.activeColor.sgr) \(opt.tools.dimColor.sgr) \(opt.tools.karaokeEnabled ? 1 : 0) \(opt.tools.lyricSpan)"
+            let cmd = """
+            #!/bin/sh
+            exec \(quote(dir.appendingPathComponent("lyrics").path)) \(pArgs)
+
+            """
             try Data(cmd.utf8).write(to:lyricScript,options:.atomic)
             try fm.setAttributes([.posixPermissions:0o755],ofItemAtPath:lyricScript.path)
         }
         let plan=layout.plan
         let close:Item=["type":"close","width":60,"align":"left"]
         var status=[Item]()
+        let lyricFront = plan.frontTools.contains(.lyrics)
+        let lyricPos = opt.tools.lyricPosition
+        let lyricRows = lyricFront ? opt.tools.rows([.lyrics],opt.features.zh,overflow:false,script:lyricScript.path) : []
+        var lyricInserted = false
+        func insertLyrics(_ pos:String)throws {
+            guard !lyricInserted else {return}
+            if pos == "center" {
+                let appsW = plan.count == 0 ? 0 : (layout.launchers.prefix(plan.count).reduce(0){$0+$1.span(layout.width)} + (plan.extraApps.isEmpty ? 0 : BarPlan.moreWidth))
+                let leftUsed = opt.margin + layout.visible.filter{layout.side($0) == "left"}.reduce(0){$0+layout.size($1)} + appsW
+                let rightUsed = layout.visible.filter{layout.side($0) == "right" && !plan.hidden.contains($0)}.reduce(0){$0+layout.size($1)} + (plan.hidden.isEmpty ? 0 : BarPlan.statusWidth) + plan.frontTools.filter{$0 != .lyrics}.reduce(0){$0+opt.tools.span($1)}
+                let lyricW = opt.tools.span(.lyrics)
+                let maxPad = max(0, 912 - leftUsed - rightUsed - lyricW)
+                let idealPad = max(0, (960 - lyricW) / 2 - leftUsed)
+                let pad = min(maxPad, idealPad)
+                if pad > 12 {
+                    try append("居中左侧占位",["type":"staticButton","title":"","bordered":false,"width":pad,"align":"center"])
+                }
+            }
+            for row in lyricRows { try append("MTMR · Anton Palgunov & contributors",row) }
+            lyricInserted = true
+        }
         for part in layout.visible {
+            if lyricFront && lyricPos == "left" && !lyricInserted && part == .apps {
+                try insertLyrics("left")
+            }
             let side=layout.side(part)
             let width=layout.size(part)
             switch part {
@@ -183,6 +212,9 @@ struct Store {
                 if !plan.extraApps.isEmpty {
                     let children=[close]+(try plan.extraApps.map{try shortcut($0).1})
                     try append("更多应用",["type":"group","align":"center","title":"•••","bordered":true,"width":BarPlan.moreWidth,"items":children])
+                }
+                if lyricFront && lyricPos == "center" && !lyricInserted {
+                    try insertLyrics("center")
                 }
             case .esc,.shot:
                 let shot=opt.features.keySpec(layout.customShot).1
@@ -238,7 +270,8 @@ struct Store {
         if !status.isEmpty {
             try append("收纳的监控",["type":"group","align":"right","title":(opt.features.zh ? "状态 ":"Stats ")+String(status.count),"width":BarPlan.statusWidth,"bordered":true,"items":[close]+status])
         }
-        for row in opt.tools.rows(plan.frontTools,opt.features.zh,overflow:false,script:lyricScript.path) {
+        let tailTools = lyricInserted ? plan.frontTools.filter{$0 != .lyrics} : plan.frontTools
+        for row in opt.tools.rows(tailTools,opt.features.zh,overflow:false,script:lyricScript.path) {
             try append("MTMR · Anton Palgunov & contributors",row)
         }
         if !plan.extraTools.isEmpty {try append("MTMR · Anton Palgunov & contributors · github.com/Toxblh/MTMR",opt.tools.group(plan.extraTools,opt.features.zh,script:lyricScript.path))}
