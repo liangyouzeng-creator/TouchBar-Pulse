@@ -6,11 +6,11 @@
 
 | 播放器 | 同步方式 | 可能需要的权限 |
 | --- | --- | --- |
-| 网易云音乐 | 优先用 media-control 读取曲目和进度，先匹配本地歌词，可选 LRCLIB 在线匹配 | 仅备用识别需要 MTMR 录屏权限 |
+| 网易云音乐 | 优先用 media-control 读取曲目和进度，先匹配本地歌词，可选 LRCLIB 在线匹配 | 无需录屏，仅读取桌面歌词时需要 MTMR 辅助功能权限 |
 | Apple Music、Spotify | 通过 AppleScript 读取歌曲信息和位置，匹配本地歌词 | 自动化 |
 | QQ 音乐 | 读取单行桌面歌词窗口的可访问文字 | 辅助功能，且需开启桌面歌词 |
 
-网易云可选安装 [media-control](https://github.com/ungive/media-control)，已测试 0.9.1。执行 `brew install media-control`。当系统播放信息不可用时，macOS 14 及以上可使用本机文字识别分析网易云窗口底部 86 点区域，不保存截图。此方式按进度条估算时间，可能有偏差。授权后可能需要重启 MTMR。
+网易云同步歌词使用 [media-control](https://github.com/ungive/media-control) 获取曲目与时间，可通过 `brew install media-control` 安装。如果播放信息暂时不可用，组件只会在已有辅助功能授权时尝试读取网易云桌面歌词。没有可用文字时留空，等待下次刷新。歌词程序不会请求录制屏幕或音频。
 
 ## 本地文件
 

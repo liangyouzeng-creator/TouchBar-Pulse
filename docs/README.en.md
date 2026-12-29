@@ -12,6 +12,8 @@ Synced lyrics show the title and artist during the intro and keep the current li
 
 ## Build and run
 
+From a source checkout, run `bash install.sh --install` and then `bash install.sh --verify`. The installer reuses MTMR if present and leaves your layout untouched. See [AI installation instructions](../AI_INSTALL.md) for the full workflow. Lyrics do not require screen recording.
+
 Use macOS 13 or later and Apple Command Line Tools. Install and start [MTMR](https://github.com/Toxblh/MTMR/releases) first. Download the source ZIP from GitHub, extract it and run these commands at the repository root.
 
 ```bash

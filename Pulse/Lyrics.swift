@@ -328,51 +328,6 @@ func playbackTime(_ text:String)->Double? {
           fields.dropFirst().allSatisfy({$0.count==2 && (Int($0) ?? 60)<60}) else {return nil}
     return fields.reduce(0){$0*60+(Double($1) ?? 0)}
 }
-import ScreenCaptureKit
-import Vision
-@available(macOS 14.0,*)
-func detect(_ pid:pid_t,active:Int,base:Int,karaoke:Bool,width:Int?) async throws -> String {
-    let list=try await SCShareableContent.excludingDesktopWindows(true,onScreenWindowsOnly:false)
-    guard let w=list.windows.first(where:{$0.owningApplication?.processID==pid && $0.frame.width>650 && $0.frame.height>340}) else {return ""}
-    let filter=SCContentFilter(desktopIndependentWindow:w)
-    let config=SCStreamConfiguration()
-    config.sourceRect=CGRect(x:0,y:w.frame.height-86,width:w.frame.width,height:86)
-    config.width=Int(w.frame.width*2);config.height=172
-    config.showsCursor=false
-    let image=try await SCScreenshotManager.captureImage(contentFilter:filter,configuration:config)
-    let width=image.width,height=image.height
-    var pixels=[UInt8](repeating:0,count:width*height*4)
-    let fraction:Double?=pixels.withUnsafeMutableBytes { data in
-        guard let ctx=CGContext(data:data.baseAddress,width:width,height:height,bitsPerComponent:8,bytesPerRow:width*4,space:CGColorSpaceCreateDeviceRGB(),bitmapInfo:1) else {return nil}
-        ctx.draw(image,in:CGRect(x:0,y:0,width:width,height:height))
-        var longest=0
-        for y in 0..<min(26,height) {
-            var edge=0
-            for x in 0..<width {
-                let i=(y*width+x)*4
-                if Int(data[i])-Int(data[i+1])>60 {edge=x+1}
-                else if x-edge>8 {break}
-            }
-            longest=max(longest,edge)
-        }
-        return longest>0 ? Double(longest)/Double(width):nil
-    }
-    let req=VNRecognizeTextRequest()
-    req.recognitionLanguages=["zh-Hans","en-US"]
-    req.recognitionLevel = .fast
-    req.usesLanguageCorrection=false
-    try VNImageRequestHandler(cgImage:image,options:[:]).perform([req])
-    let labels:[(CGFloat,CGFloat,String)]=(req.results ?? []).compactMap { r in
-        guard let t=r.topCandidates(1).first?.string else {return nil}
-        return (r.boundingBox.minX,r.boundingBox.midY,t)
-    }
-    let names=labels.filter{$0.0>0.025 && $0.0<0.24}.sorted{$0.1>$1.1}
-    guard let top=names.first else {return ""}
-    let title=top.2.replacingOccurrences(of:#"(?i)\s+VIP[\]j|!]*$"#,with:"",options:.regularExpression)
-    let artist=names.first{$0.1<top.1-0.13}?.2 ?? ""
-    let position=labels.sorted{$0.0<$1.0}.compactMap{playbackTime($0.2)}.first
-    return localLine(title,artist,position,fraction:fraction,activeSGR:active,baseSGR:base,karaoke:karaoke,imageWidthPt:width,showIntro:true) ?? ""
-}
 func duration(_ text:String)->Double? {
     if let range=text.range(of:#"(?i)\[length:\s*\d{1,2}:\d{2}\]"#,options:.regularExpression),
        let value=playbackTime(String(text[range].dropFirst(8).dropLast())) {return value}
@@ -677,15 +632,9 @@ if mode=="--timed-text" {
         emit(text)
         exit(0)
     }
-    _ = CGMainDisplayID()
-    if #available(macOS 14.0,*),CGPreflightScreenCaptureAccess() {
-        alarm(5)
-        let pid=app.processIdentifier
-        let result=try? await Task.detached(operation:{try await detect(pid,active:argActiveSGR ?? 91,base:argBaseSGR,karaoke:argKaraoke,width:argWidthPt)}).value
-        emit(result ?? "")
-    } else {
-        emit("")
-    }
+    // This helper runs on every MTMR refresh. Never request capture access here.
+    // Only read a labeled lyric window if accessibility is already authorized.
+    emit(desktop(app,labeledOnly:true))
 } else {
     alarm(3)
     emit(readPlayer(mode,activeSGR:argActiveSGR,baseSGR:argBaseSGR,karaoke:argKaraoke,imageWidthPt:argWidthPt))

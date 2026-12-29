@@ -14,6 +14,16 @@ A native SwiftUI editor for MTMR with live Touch Bar preview, app shortcuts and 
 
 </div>
 
+## 一句话安装
+
+将下面这句话复制给能操作 Mac 终端的豆包或其他 AI 助手。
+
+> 豆包，请在这台 Mac 上按 https://github.com/liangyouzeng-creator/TouchBar-Pulse/blob/main/AI_INSTALL.md 安装并打开 Touch Bar pulse 和 MTMR，保留现有布局，装好后检查运行状态，系统授权由我确认。
+
+脚本会检查环境、复用或安装 MTMR，在本机编译并打开 Pulse。首次安装 Apple 命令行工具和授权时，需要你在系统窗口确认。安装不会自动应用布局。需要 macOS 13 或更新版本和带 Touch Bar 的 MacBook Pro。
+
+[查看代装说明和权限清单](AI_INSTALL.md) · [检查安装脚本](install.sh)
+
 ![布局编辑器，可拖动 Esc、功能键、应用和监控，顶部显示整条 Touch Bar 的预览](docs/layout.png)
 
 Touch Bar pulse最终版 为带 Touch Bar 的 MacBook Pro 提供中文图形编辑器。你可以把常用应用放在手指最容易够到的位置，给截图键换个动作，再用剩余空间显示系统状态。Pulse 生成配置，由 [MTMR](https://github.com/Toxblh/MTMR) 在实体触控栏上显示。
@@ -27,6 +37,14 @@ Touch Bar pulse最终版 为带 Touch Bar 的 MacBook Pro 提供中文图形编�
 - **开源扩展** 集成 HapticKey 触觉反馈和 TouchBarDino、Pac-Bar、TouchBarSpaceFight 三款小游戏。公开源码使用系统图标和几何图形，不附带原游戏图片、音乐或音效。[作者及许可](THIRD_PARTY_NOTICES.md)
 
 ## 快速开始
+
+已安装 Apple 命令行工具时，也可以在终端复制整行运行。
+
+```bash
+(work="$(mktemp -d)" && git clone --depth 1 --branch main https://github.com/liangyouzeng-creator/TouchBar-Pulse.git "$work/Pulse" && cd "$work/Pulse" && bash install.sh --install && bash install.sh --verify)
+```
+
+### 手动构建
 
 需要带 Touch Bar 的 MacBook Pro、macOS 13 或更高版本，以及 Apple 命令行开发工具。当前提供源码构建版，默认界面为中文。其他 Mac 无法使用实体预览。
 

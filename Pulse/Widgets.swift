@@ -283,9 +283,9 @@ extension EditorView {
                             Text("本地没有歌词时，向 LRCLIB 查询歌名和歌手。匹配的同步文字保存在「音乐」中。此开关立即生效。").font(.caption).foregroundStyle(.secondary).fixedSize(horizontal:false,vertical:true)
                         }
                         if [.netease,.qq].contains(opt.tools.selectedPlayer) {
-                            Text(opt.tools.selectedPlayer == .netease ? "优先通过 media-control 读取网易云的歌曲和时间，无需桌面歌词。系统数据不可用时才尝试录屏识别。自动匹配「音乐」中的 LRC 和 LyricsX 本地 LRCX。无匹配时尝试读取网易云桌面歌词（需 MTMR 辅助功能权限），读不到时留空。逐字覆盖需要时间轴。" : "开启 QQ 音乐单行桌面歌词，允许 MTMR 使用辅助功能。").fixedSize(horizontal:false,vertical:true)
-                            Button(opt.tools.selectedPlayer == .netease ? "备用识别 · MTMR 录屏权限":"打开辅助功能设置"){
-                                NSWorkspace.shared.open(URL(string:opt.tools.selectedPlayer == .netease ? "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture":"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
+                            Text(opt.tools.selectedPlayer == .netease ? "通过 media-control 读取网易云的歌曲和时间，无需录屏。自动匹配「音乐」中的 LRC 和 LyricsX 本地 LRCX。无匹配时尝试读取网易云桌面歌词（需 MTMR 辅助功能权限），读不到时留空。逐字覆盖需要时间轴。" : "开启 QQ 音乐单行桌面歌词，允许 MTMR 使用辅助功能。").fixedSize(horizontal:false,vertical:true)
+                            Button("打开辅助功能设置"){
+                                NSWorkspace.shared.open(URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
                             }
                         }
                         if [.apple,.spotify].contains(opt.tools.selectedPlayer) {
